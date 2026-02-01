@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Background -->
+  <rect width="32" height="32" fill="white"/>
+  
+  <!-- 3D Cube Icon -->
+  <!-- Top face (cyan) -->
+  <path d="M 16 6 L 25 11 L 16 16 L 7 11 Z" fill="#4ECDC4" stroke="#333" stroke-width="1"/>
+  
+  <!-- Left face (yellow) -->
+  <path d="M 7 11 L 16 16 L 16 26 L 7 21 Z" fill="#FFE66D" stroke="#333" stroke-width="1"/>
+  
+  <!-- Right face (red) -->
+  <path d="M 16 16 L 25 11 L 25 21 L 16 26 Z" fill="#FF6B6B" stroke="#333" stroke-width="1"/>
+</svg>

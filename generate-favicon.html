@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Favicon</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        canvas {
+            border: 2px solid #333;
+            margin: 20px;
+            background: white;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .preview {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎓 Cube for Kids - Favicon Generator</h1>
+    
+    <div class="preview">
+        <div>
+            <p>32x32 (favicon.ico)</p>
+            <canvas id="canvas32" width="32" height="32"></canvas>
+        </div>
+        <div>
+            <p>64x64 (preview)</p>
+            <canvas id="canvas64" width="64" height="64"></canvas>
+        </div>
+    </div>
+    
+    <button onclick="downloadFavicon()">⬇️ Download favicon.ico</button>
+    <button onclick="downloadPNG()">⬇️ Download PNG (64x64)</button>
+    
+    <p style="color: #666; max-width: 500px; text-align: center;">
+        The favicon shows a colorful 3D cube representing the educational geometry app.
+        Download and place it in your project root folder.
+    </p>
+
+    <script>
+        function drawCube(canvas) {
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const scale = size / 32; // Scale based on canvas size
+            
+            // Clear canvas
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, size, size);
+            
+            const centerX = size / 2;
+            const centerY = size / 2;
+            
+            // Draw isometric cube
+            const cubeSize = 10 * scale;
+            
+            // Top face (cyan)
+            ctx.fillStyle = '#4ECDC4';
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - cubeSize * 0.8);
+            ctx.lineTo(centerX + cubeSize * 0.9, centerY - cubeSize * 0.4);
+            ctx.lineTo(centerX, centerY);
+            ctx.lineTo(centerX - cubeSize * 0.9, centerY - cubeSize * 0.4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1 * scale;
+            ctx.stroke();
+            
+            // Left face (yellow)
+            ctx.fillStyle = '#FFE66D';
+            ctx.beginPath();
+            ctx.moveTo(centerX - cubeSize * 0.9, centerY - cubeSize * 0.4);
+            ctx.lineTo(centerX, centerY);
+            ctx.lineTo(centerX, centerY + cubeSize * 0.8);
+            ctx.lineTo(centerX - cubeSize * 0.9, centerY + cubeSize * 0.4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Right face (red)
+            ctx.fillStyle = '#FF6B6B';
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(centerX + cubeSize * 0.9, centerY - cubeSize * 0.4);
+            ctx.lineTo(centerX + cubeSize * 0.9, centerY + cubeSize * 0.4);
+            ctx.lineTo(centerX, centerY + cubeSize * 0.8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+        
+        // Draw on both canvases
+        drawCube(document.getElementById('canvas32'));
+        drawCube(document.getElementById('canvas64'));
+        
+        function downloadFavicon() {
+            const canvas = document.getElementById('canvas32');
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'favicon.ico';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+        }
+        
+        function downloadPNG() {
+            const canvas = document.getElementById('canvas64');
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'favicon-64x64.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+        }
+    </script>
+</body>
+</html>

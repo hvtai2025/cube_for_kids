@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cube for Kids - Educational Geometry App</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" href="favicon.ico">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./three.module.js"
+        }
+    }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1400px;
+            width: 100%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+                gap: 30px;
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 1.5em;
+                margin-bottom: 15px;
+            }
+        }
+
+        .canvas-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            flex: 1;
+            min-height: 600px;
+        }
+
+        canvas {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 100%;
+            height: auto;
+            width: 100%;
+            display: block;
+        }
+
+        .controls-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        @media (max-width: 1024px) {
+            .controls-section {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .controls-section {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 15px;
+            }
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 1em;
+        }
+
+        .control-value {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .info-box {
+            background: #e6f0ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 1.3em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #48bb78;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .mode-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: #e0e0e0;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .mode-button {
+            padding: 10px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .mode-button.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .preset-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .control-group:last-child {
+            display: contents;
+        }
+
+        .info-box {
+            background: #e6f0ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Cube for Kids</h1>
+
+        <div class="canvas-section">
+            <canvas id="canvas" width="1000" height="600"></canvas>
+            <p style="color: #666; text-align: center; font-size: 0.85em; margin-top: 8px;">Drag to pan • Scroll to zoom</p>
+        </div>
+
+        <div class="controls-section">
+            <!-- Dimension Controls Column 1 -->
+            <div class="control-group">
+                <div class="control-label">Length (L)</div>
+                <input type="range" id="lengthSlider" min="1" max="20" step="0.5" value="6">
+                <div class="control-value" id="lengthValue">6 cm</div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">Width (W)</div>
+                <input type="range" id="widthSlider" min="1" max="20" step="0.5" value="4">
+                <div class="control-value" id="widthValue">4 cm</div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">Height (H)</div>
+                <input type="range" id="heightSlider" min="1" max="20" step="0.5" value="3">
+                <div class="control-value" id="heightValue">3 cm</div>
+            </div>
+
+            <!-- Information Display Column 2 -->
+            <div class="info-box">
+                <div class="info-label">Surface Area</div>
+                <div class="info-value" id="surfaceArea">108 cm²</div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-label">Volume</div>
+                <div class="info-value" id="volume">72 cm³</div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-label">Description</div>
+                <div class="info-value" id="description" style="font-size: 1em;">Rectangular Prism</div>
+            </div>
+
+            <!-- Mode Toggle Column 3 -->
+            <div class="control-group">
+                <div class="control-label">Visualization Mode</div>
+                <div class="mode-toggle">
+                    <button class="mode-button active" data-mode="3d">3D Box</button>
+                    <button class="mode-button" data-mode="net">Net Pattern</button>
+                </div>
+            </div>
+
+            <!-- Quick Presets Column 4 -->
+            <div class="control-group">
+                <div class="control-label">Quick Presets</div>
+                <div class="preset-buttons">
+                    <button class="btn-secondary" onclick="setPreset('cube')">Cube</button>
+                    <button class="btn-secondary" onclick="setPreset('tall')">Tall Box</button>
+                    <button class="btn-secondary" onclick="setPreset('wide')">Wide Box</button>
+                    <button class="btn-secondary" onclick="setPreset('thin')">Thin Box</button>
+                </div>
+            </div>
+
+            <!-- Action Buttons Column 5 -->
+            <div class="control-group">
+                <div class="control-label">Actions</div>
+                <div class="button-group" style="flex-direction: column;">
+                    <button class="btn-primary" id="animateBtn">▶ Unfold Animation</button>
+                    <button class="btn-secondary" id="resetBtn">↻ Reset</button>
+                    <button class="btn-secondary" id="resetViewBtn">🔍 Reset View</button>
+                </div>
+                <div class="control-label" style="margin-top: 10px; font-size: 0.9em;">Renderer</div>
+                <div class="button-group" style="flex-direction: row; gap: 5px;">
+                    <button class="btn-secondary" style="flex: 1; padding: 6px; font-size: 0.85em;" id="canvasRendererBtn" onclick="setRenderer('canvas')">🎨 Canvas</button>
+                    <button class="btn-secondary" style="flex: 1; padding: 6px; font-size: 0.85em;" id="threeRendererBtn" onclick="setRenderer('three')">🎮 Three.js</button>
+                </div>
+                <div class="control-label" style="margin-top: 10px; font-size: 0.9em;">Animation Speed</div>
+                <div class="button-group" style="flex-direction: row; gap: 5px;">
+                    <button class="btn-secondary" style="flex: 1; padding: 6px; font-size: 0.85em;" onclick="setAnimationSpeed(0.5)">🐢 Slow</button>
+                    <button class="btn-secondary" style="flex: 1; padding: 6px; font-size: 0.85em;" onclick="setAnimationSpeed(1)">▶ Normal</button>
+                    <button class="btn-secondary" style="flex: 1; padding: 6px; font-size: 0.85em;" onclick="setAnimationSpeed(2)">⚡ Fast</button>
+                </div>
+            </div>
+
+            <!-- Status Column 6 -->
+            <div style="display: flex; align-items: center; color: #666; font-size: 0.95em; padding: 15px; background: #e6f0ff; border-radius: 8px; border-left: 4px solid #667eea;">
+                <span class="status-indicator"></span>
+                Ready to Learn
+            </div>
+        </div>
+    </div>
+
+    <!-- Load all modules -->
+    <script src="js/utils/constants.js"></script>
+    <script src="js/math/geometry.js"></script>
+    <script src="js/rendering/3d-projection.js"></script>
+    <script src="js/rendering/canvas-renderer.js"></script>
+    <script src="js/rendering/net-renderer.js"></script>
+    <script src="js/controllers/interaction-handler.js"></script>
+    <script src="js/controllers/app-integrator.js"></script>
+
+    <script type="module">
+        // Import Three.js
+        import * as THREE from 'three';
+        window.THREE = THREE; // Make available globally
+    </script>
+
+    <script>
+        // Application initialization
+        let app = null;
+        let canvas = null;
+        let ctx = null;
+        let currentMode = '3d';
+        let animationFrameId = null;
+        let isAnimating = false;
+        let animationProgress = 0;
+        let animationStartTime = null;
+        let boxRotation = 0;
+        let autoRotate = true; // Continuous gentle rotation for learning
+        let animationSpeed = 1; // Speed multiplier (0.5 = slow, 1 = normal, 2 = fast)
+        let rendererType = 'canvas'; // 'canvas' or 'three'
+        
+        // Three.js variables
+        let threeRenderer = null;
+        let threeScene = null;
+        let threeCamera = null;
+        let threeMesh = null;
+        
+        // Zoom and pan variables
+        let zoomLevel = 1;
+        let panX = 0;
+        let panY = 0;
+        let isMouseDown = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+        
+        // Net pattern cached dimensions
+        let cachedNetStartY = 0;
+        let cachedCanvasWidth = 0;
+        let cachedCanvasHeight = 0;
+        let cachedL = 0;
+        let cachedW = 0;
+        let cachedH = 0;
+
+        // Mock the constants if not loaded
+        if (typeof COLORS === 'undefined') {
+            const COLORS = {
+                front: '#FF6B6B',
+                back: '#4ECDC4',
+                top: '#FFE66D',
+                bottom: '#95E1D3',
+                left: '#A8E6CF',
+                right: '#FF8B94'
+            };
+        }
+
+        // Initialize application
+        function initializeApp() {
+            canvas = document.getElementById('canvas');
+            
+            // Resize canvas to fit container
+            function resizeCanvas() {
+                // Get canvas container
+                const container = canvas.parentElement;
+                
+                // Calculate available width (viewport width minus padding)
+                const availableWidth = window.innerWidth - 100;
+                
+                // Set canvas width to fill available space (max 1400px)
+                let width = Math.min(availableWidth, 1400);
+                width = Math.max(width, 400); // Minimum 400px
+                
+                // Height is 60% of width for proper aspect ratio
+                let height = width * 0.6;
+                height = Math.max(height, 250); // Minimum 250px
+                height = Math.min(height, 800); // Maximum 800px
+                
+                // Apply dimensions to canvas
+                canvas.width = width;
+                canvas.height = height;
+                
+                // Re-render after resize
+                renderFrame();
+            }
+            
+            // Initial resize after a small delay to ensure layout is calculated
+            setTimeout(resizeCanvas, 100);
+            
+            // Resize on window resize
+            window.addEventListener('resize', resizeCanvas);
+            
+            ctx = canvas.getContext('2d');
+
+            // Create mock modules with minimal functionality
+            const mockModules = {
+                canvasElement: canvas,
+                math: {
+                    calculateSurfaceArea: (l, w, h) => 2 * (l*w + w*h + h*l),
+                    calculateVolume: (l, w, h) => l * w * h,
+                    isCube: (l, w, h) => Math.abs(l - w) < 0.01 && Math.abs(w - h) < 0.01,
+                    getBoxDescription: (l, w, h) => {
+                        if (Math.abs(l - w) < 0.01 && Math.abs(w - h) < 0.01) return 'Cube';
+                        if (l > w && l > h) return 'Long Box';
+                        if (w > l && w > h) return 'Wide Box';
+                        return 'Rectangular Prism';
+                    }
+                },
+                projection: {
+                    getBoxVertices: (l, w, h, r) => Array(8).fill({ x: 0, y: 0 }),
+                    getBoxEdges: () => [],
+                    getBoxFaces: () => []
+                },
+                canvas: {
+                    drawCompleteBox: () => {}
+                },
+                net: {
+                    drawCompleteNet: () => {}
+                },
+                interaction: {}
+            };
+
+            // Initialize event listeners
+            setupEventListeners();
+            updateDisplay();
+            renderFrame();
+            
+            // Start continuous rotation animation
+            startRotationLoop();
+        }
+        
+        // Continuous rotation loop for 3D mode
+        function startRotationLoop() {
+            function rotationLoop() {
+                if (currentMode === '3d' && !isAnimating && autoRotate) {
+                    boxRotation = (boxRotation + 0.3) % 360;
+                    renderFrame();
+                }
+                requestAnimationFrame(rotationLoop);
+            }
+            rotationLoop();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('lengthSlider').addEventListener('input', (e) => {
+                updateDisplay();
+                renderFrame();
+                if (rendererType === 'three') {
+                    updateThreeBox();
+                }
+            });
+
+            document.getElementById('widthSlider').addEventListener('input', (e) => {
+                updateDisplay();
+                renderFrame();
+                if (rendererType === 'three') {
+                    updateThreeBox();
+                }
+            });
+
+            document.getElementById('heightSlider').addEventListener('input', (e) => {
+                updateDisplay();
+                renderFrame();
+                if (rendererType === 'three') {
+                    updateThreeBox();
+                }
+            });
+
+            document.querySelectorAll('[data-mode]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentMode = e.target.dataset.mode;
+                    
+                    // Handle Three.js mode switching
+                    if (rendererType === 'three') {
+                        if (currentMode === 'net') {
+                            // Show net pattern
+                            if (!threeNetGroup) {
+                                createThreeNetPattern();
+                            }
+                            if (threeMesh) threeMesh.visible = false;
+                            if (threeNetGroup) {
+                                threeNetGroup.visible = true;
+                                // Set all faces to full opacity
+                                threeNetFaces.forEach(face => {
+                                    face.material.opacity = 1;
+                                });
+                            }
+                        } else {
+                            // Show 3D box
+                            if (threeMesh) {
+                                threeMesh.visible = true;
+                                threeMesh.traverse(child => {
+                                    if (child.material) {
+                                        child.material.opacity = 1;
+                                        child.material.transparent = false;
+                                    }
+                                });
+                            }
+                            if (threeNetGroup) threeNetGroup.visible = false;
+                        }
+                    }
+                    
+                    // Re-enable unfold button only when switching to 3D mode
+                    const animateBtn = document.getElementById('animateBtn');
+                    if (currentMode === '3d') {
+                        animateBtn.disabled = false;
+                        animateBtn.style.opacity = '1';
+                        animateBtn.style.cursor = 'pointer';
+                        animateBtn.textContent = '▶ Unfold Animation';
+                    } else {
+                        animateBtn.disabled = true;
+                        animateBtn.style.opacity = '0.5';
+                        animateBtn.style.cursor = 'not-allowed';
+                    }
+                    
+                    renderFrame();
+                });
+            });
+
+            document.getElementById('animateBtn').addEventListener('click', () => {
+                if (!isAnimating) {
+                    startAnimation();
+                } else {
+                    stopAnimation();
+                }
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                document.getElementById('lengthSlider').value = 6;
+                document.getElementById('widthSlider').value = 4;
+                document.getElementById('heightSlider').value = 3;
+                
+                // Reset to 3D mode and re-enable unfold button
+                currentMode = '3d';
+                document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+                document.querySelector('[data-mode="3d"]').classList.add('active');
+                
+                const animateBtn = document.getElementById('animateBtn');
+                animateBtn.disabled = false;
+                animateBtn.style.opacity = '1';
+                animateBtn.style.cursor = 'pointer';
+                animateBtn.textContent = '▶ Unfold Animation';
+                
+                // Stop any ongoing animation
+                isAnimating = false;
+                if (animationFrameId) {
+                    cancelAnimationFrame(animationFrameId);
+                }
+                
+                // Reset Three.js if active
+                if (rendererType === 'three') {
+                    if (threeNetGroup) {
+                        threeNetGroup.visible = false;
+                    }
+                    if (threeMesh) {
+                        threeMesh.visible = true;
+                        threeMesh.traverse(child => {
+                            if (child.material) {
+                                child.material.opacity = 1;
+                                child.material.transparent = false;
+                            }
+                        });
+                    }
+                    updateThreeBox();
+                }
+                
+                // Reset zoom and pan
+                zoomLevel = 1;
+                panX = 0;
+                panY = 0;
+                
+                updateDisplay();
+                renderFrame();
+            });
+
+            // Reset view (zoom and pan)
+            document.getElementById('resetViewBtn').addEventListener('click', () => {
+                zoomLevel = 1;
+                panX = 0;
+                panY = 0;
+                renderFrame();
+            });
+
+            // Zoom with mouse wheel
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const zoomSpeed = 0.1;
+                const oldZoom = zoomLevel;
+                
+                if (e.deltaY < 0) {
+                    zoomLevel = Math.min(zoomLevel + zoomSpeed, 3); // Max zoom 3x
+                } else {
+                    zoomLevel = Math.max(zoomLevel - zoomSpeed, 0.5); // Min zoom 0.5x
+                }
+                
+                renderFrame();
+            });
+
+            // Drag to pan
+            canvas.addEventListener('mousedown', (e) => {
+                isMouseDown = true;
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (isMouseDown) {
+                    const deltaX = e.clientX - lastMouseX;
+                    const deltaY = e.clientY - lastMouseY;
+                    
+                    panX += deltaX;
+                    panY += deltaY;
+                    
+                    lastMouseX = e.clientX;
+                    lastMouseY = e.clientY;
+                    
+                    renderFrame();
+                }
+            });
+
+            canvas.addEventListener('mouseup', () => {
+                isMouseDown = false;
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                isMouseDown = false;
+            });
+        }
+
+        // Update information display
+        function updateDisplay() {
+            const l = parseFloat(document.getElementById('lengthSlider').value);
+            const w = parseFloat(document.getElementById('widthSlider').value);
+            const h = parseFloat(document.getElementById('heightSlider').value);
+
+            document.getElementById('lengthValue').textContent = l + ' cm';
+            document.getElementById('widthValue').textContent = w + ' cm';
+            document.getElementById('heightValue').textContent = h + ' cm';
+
+            const surfaceArea = 2 * (l*w + w*h + h*l);
+            const volume = l * w * h;
+            const isCube = Math.abs(l - w) < 0.01 && Math.abs(w - h) < 0.01;
+            
+            document.getElementById('surfaceArea').textContent = Math.round(surfaceArea * 100) / 100 + ' cm²';
+            document.getElementById('volume').textContent = Math.round(volume * 100) / 100 + ' cm³';
+            
+            if (isCube) {
+                document.getElementById('description').textContent = 'Cube';
+            } else if (l > w && l > h) {
+                document.getElementById('description').textContent = 'Long Box';
+            } else if (w > l && w > h) {
+                document.getElementById('description').textContent = 'Wide Box';
+            } else {
+                document.getElementById('description').textContent = 'Rectangular Prism';
+            }
+        }
+
+        // Render the canvas
+        function renderFrame() {
+            // Clear canvas
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Save canvas state before applying transformations
+            ctx.save();
+            
+            // Apply zoom and pan transformations
+            ctx.translate(canvas.width / 2 + panX, canvas.height / 2 + panY);
+            ctx.scale(zoomLevel, zoomLevel);
+            ctx.translate(-canvas.width / 2, -canvas.height / 2);
+
+            const l = parseFloat(document.getElementById('lengthSlider').value);
+            const w = parseFloat(document.getElementById('widthSlider').value);
+            const h = parseFloat(document.getElementById('heightSlider').value);
+
+            if (isAnimating) {
+                // Blend between 3D and Net during animation
+                // First draw 3D with decreasing opacity
+                ctx.globalAlpha = 1 - animationProgress;
+                draw3DBox(l, w, h, false);
+                ctx.globalAlpha = 1;
+
+                // Then draw Net with increasing opacity
+                ctx.globalAlpha = animationProgress;
+                drawNetBox(l, w, h, false);
+                ctx.globalAlpha = 1;
+
+                // Draw progress bar on top - restore context to draw at fixed position
+                ctx.restore();
+                ctx.fillStyle = 'rgba(102, 126, 234, 0.7)';
+                ctx.fillRect(10, canvas.height - 30, (canvas.width - 20) * animationProgress, 20);
+                ctx.strokeStyle = '#667eea';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(10, canvas.height - 30, canvas.width - 20, 20);
+            } else {
+                // Normal rendering based on current mode
+                if (currentMode === '3d') {
+                    draw3DBox(l, w, h, true);
+                } else {
+                    drawNetBox(l, w, h, true);
+                }
+                
+                // Restore canvas state
+                ctx.restore();
+            }
+        }
+
+        // Start animation
+        function startAnimation() {
+            isAnimating = true;
+            animationProgress = 0;
+            animationStartTime = Date.now();
+            
+            // Switch to net mode when unfolding
+            currentMode = 'net';
+            document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-mode="net"]').classList.add('active');
+            
+            // Disable unfold button
+            const animateBtn = document.getElementById('animateBtn');
+            animateBtn.textContent = '⏸ Stop Unfold';
+            animateBtn.disabled = true;
+            animateBtn.style.opacity = '0.5';
+            animateBtn.style.cursor = 'not-allowed';
+            
+            // If using Three.js, create net pattern
+            if (rendererType === 'three') {
+                createThreeNetPattern();
+            }
+            
+            animate();
+        }
+
+        // Stop animation
+        function stopAnimation() {
+            isAnimating = false;
+            const animateBtn = document.getElementById('animateBtn');
+            animateBtn.textContent = '▶ Unfold Animation';
+            // Keep button disabled until reset or mode change
+            animateBtn.disabled = true;
+            animateBtn.style.opacity = '0.5';
+            animateBtn.style.cursor = 'not-allowed';
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+        }
+
+        // Animation loop
+        function animate() {
+            if (!isAnimating) return;
+
+            const elapsed = Date.now() - animationStartTime;
+            const duration = 2000 / animationSpeed; // Adjust duration by speed multiplier
+            animationProgress = Math.min(elapsed / duration, 1);
+
+            // Update rotation based on progress
+            if (currentMode === '3d') {
+                boxRotation = animationProgress * 360;
+            }
+
+            renderFrame();
+
+            // Continue animation or stop
+            if (animationProgress >= 1) {
+                stopAnimation();
+            } else {
+                animationFrameId = requestAnimationFrame(animate);
+            }
+        }
+
+        // Draw 3D box
+        function draw3DBox(l, w, h, showInfo = true) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const scale = 20;
+
+            // Apply rotation to the visualization
+            const rotationRad = (boxRotation * Math.PI / 180);
+            
+            // Calculate box dimensions
+            const halfL = (l * scale) / 2;
+            const halfW = (w * scale) / 2;
+            const halfH = (h * scale) / 2;
+            
+            // 3D to 2D projection helper (isometric)
+            function project3D(x, y, z) {
+                const angle = rotationRad;
+                // Rotate around Y axis
+                const x2 = x * Math.cos(angle) - z * Math.sin(angle);
+                const z2 = x * Math.sin(angle) + z * Math.cos(angle);
+                
+                // Isometric projection
+                const screenX = centerX + (x2 - z2) * 0.866; // cos(30°)
+                const screenY = centerY + (x2 + z2) * 0.5 - y; // sin(30°)
+                return { x: screenX, y: screenY, z: z2 };
+            }
+            
+            // Define 8 vertices of the box
+            const vertices = [
+                project3D(-halfL, -halfH, -halfW), // 0: back-bottom-left
+                project3D(halfL, -halfH, -halfW),  // 1: back-bottom-right
+                project3D(halfL, halfH, -halfW),   // 2: back-top-right
+                project3D(-halfL, halfH, -halfW),  // 3: back-top-left
+                project3D(-halfL, -halfH, halfW),  // 4: front-bottom-left
+                project3D(halfL, -halfH, halfW),   // 5: front-bottom-right
+                project3D(halfL, halfH, halfW),    // 6: front-top-right
+                project3D(-halfL, halfH, halfW)    // 7: front-top-left
+            ];
+            
+            // Define faces with their vertices and colors
+            const faces = [
+                { indices: [4, 5, 6, 7], color: '#FF6B6B', name: 'Front', avgZ: (vertices[4].z + vertices[5].z + vertices[6].z + vertices[7].z) / 4 },
+                { indices: [1, 0, 3, 2], color: '#FF8B8B', name: 'Back', avgZ: (vertices[1].z + vertices[0].z + vertices[3].z + vertices[2].z) / 4 },
+                { indices: [5, 1, 2, 6], color: '#FFE66D', name: 'Right', avgZ: (vertices[5].z + vertices[1].z + vertices[2].z + vertices[6].z) / 4 },
+                { indices: [0, 4, 7, 3], color: '#FFD54D', name: 'Left', avgZ: (vertices[0].z + vertices[4].z + vertices[7].z + vertices[3].z) / 4 },
+                { indices: [7, 6, 2, 3], color: '#4ECDC4', name: 'Top', avgZ: (vertices[7].z + vertices[6].z + vertices[2].z + vertices[3].z) / 4 },
+                { indices: [0, 1, 5, 4], color: '#3EBDB4', name: 'Bottom', avgZ: (vertices[0].z + vertices[1].z + vertices[5].z + vertices[4].z) / 4 }
+            ];
+            
+            // Sort faces by average Z (painter's algorithm - draw back faces first)
+            faces.sort((a, b) => a.avgZ - b.avgZ);
+            
+            // Draw each face
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            
+            faces.forEach(face => {
+                ctx.fillStyle = face.color;
+                ctx.beginPath();
+                face.indices.forEach((vIdx, i) => {
+                    const v = vertices[vIdx];
+                    if (i === 0) {
+                        ctx.moveTo(v.x, v.y);
+                    } else {
+                        ctx.lineTo(v.x, v.y);
+                    }
+                });
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            // Labels with dimension arrows
+            if (showInfo) {
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                
+                // Length arrow (bottom)
+                const bottomLeft = vertices[4];
+                const bottomRight = vertices[5];
+                const arrowY = Math.max(bottomLeft.y, bottomRight.y) + 30;
+                
+                ctx.strokeStyle = '#FF6B6B';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(bottomLeft.x, arrowY);
+                ctx.lineTo(bottomRight.x, arrowY);
+                ctx.stroke();
+                // Arrow heads
+                ctx.fillStyle = '#FF6B6B';
+                ctx.beginPath();
+                ctx.moveTo(bottomLeft.x, arrowY);
+                ctx.lineTo(bottomLeft.x + 8, arrowY - 3);
+                ctx.lineTo(bottomLeft.x + 8, arrowY + 3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(bottomRight.x, arrowY);
+                ctx.lineTo(bottomRight.x - 8, arrowY - 3);
+                ctx.lineTo(bottomRight.x - 8, arrowY + 3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#333';
+                ctx.fillText('L=' + l + 'cm', centerX, arrowY + 20);
+                
+                // Width arrow (right side)
+                ctx.strokeStyle = '#FFE66D';
+                ctx.fillStyle = '#333';
+                ctx.fillText('W=' + w + 'cm', centerX + halfL + 40, centerY);
+                
+                // Height arrow (left side)
+                const leftTop = vertices[7];
+                const leftBottom = vertices[4];
+                ctx.strokeStyle = '#4ECDC4';
+                ctx.fillStyle = '#4ECDC4';
+                ctx.beginPath();
+                ctx.moveTo(leftBottom.x - 20, leftBottom.y);
+                ctx.lineTo(leftTop.x - 20, leftTop.y);
+                ctx.stroke();
+                ctx.fillStyle = '#333';
+                ctx.fillText('H=' + h + 'cm', leftBottom.x - 50, centerY);
+            }
+        }
+
+        // Draw net - simplified cross pattern with sequential animation
+        function drawNetBox(l, w, h, showInfo = true) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // Calculate dynamic scale based on canvas size and box dimensions
+            // Net pattern needs: width = l + 2*w + 40px spacing, height = 2*l + w + 80px spacing
+            const availableWidth = canvas.width - 100;
+            const availableHeight = canvas.height - 150;
+            
+            // Calculate scale to fit pattern
+            const widthScale = availableWidth / (l + 2*w + 40);
+            const heightScale = availableHeight / (2*l + w + 80);
+            
+            const scale = Math.min(widthScale, heightScale, 20); // Cap at 20 for readability
+
+            // Draw title
+            if (showInfo) {
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Net Pattern (Unfolded Box)', centerX, 40);
+            }
+
+            // Face dimensions in pixels
+            const faceLW = l * scale;  // length x width
+            const faceLH = l * scale;  // length x height
+            const faceWH = w * scale;  // width x height
+
+            // Helper to draw a face with animation and dimension labels
+            const drawFace = (x, y, width, height, color, labelH, labelV, faceIndex) => {
+                let opacity = 1;
+                
+                if (isAnimating) {
+                    // Each of 6 faces gets 1/6 of the animation time
+                    const faceDuration = 1 / 6;
+                    const faceStart = faceIndex * faceDuration;
+                    const faceEnd = (faceIndex + 1) * faceDuration;
+                    
+                    if (animationProgress < faceStart) {
+                        opacity = 0; // Face hasn't appeared yet
+                    } else if (animationProgress < faceEnd) {
+                        // Fade in this face
+                        opacity = (animationProgress - faceStart) / faceDuration;
+                    } else {
+                        opacity = 1; // Face is fully visible
+                    }
+                }
+                
+                ctx.globalAlpha = opacity;
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, width, height);
+                ctx.globalAlpha = 1;
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, y, width, height);
+
+                // Dimension labels on edges
+                if (showInfo && opacity > 0.1) {
+                    ctx.globalAlpha = opacity;
+                    ctx.fillStyle = '#333';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.textAlign = 'center';
+                    
+                    // Horizontal label (top edge)
+                    ctx.fillText(labelH, x + width / 2, y - 5);
+                    
+                    // Vertical label (left edge)
+                    ctx.save();
+                    ctx.translate(x - 8, y + height / 2);
+                    ctx.rotate(-Math.PI / 2);
+                    ctx.fillText(labelV, 0, 0);
+                    ctx.restore();
+                    
+                    ctx.globalAlpha = 1;
+                }
+            };
+
+            // Cross pattern layout - align to bottom
+            const netHeight = 2 * faceLH + 2 * faceWH + 60; // Total height of net pattern (top + middle + bottom + back faces + spacing)
+            
+            // Only recalculate position if canvas size or box dimensions changed
+            let startY;
+            if (cachedCanvasWidth !== canvas.width || 
+                cachedCanvasHeight !== canvas.height || 
+                cachedL !== l || 
+                cachedW !== w || 
+                cachedH !== h) {
+                cachedCanvasWidth = canvas.width;
+                cachedCanvasHeight = canvas.height;
+                cachedL = l;
+                cachedW = w;
+                cachedH = h;
+                // Center the net pattern vertically
+                cachedNetStartY = centerY - netHeight / 2 + faceWH + 20; // Adjust to center middle row
+            }
+            startY = cachedNetStartY;
+            const startX = centerX - faceLW / 2;
+
+            // Faces appear in order: 0=Top, 1=Left, 2=Front, 3=Right, 4=Bottom, 5=Back
+            // Opposite faces have the same color
+            // drawFace(x, y, width, height, color, labelHorizontal, labelVertical, faceIndex)
+            drawFace(startX, startY - faceWH - 20, faceLW, faceWH, '#4ECDC4', 'L', 'W', 0);  // Top: L×W
+            drawFace(startX - faceWH - 20, startY, faceWH, faceLH, '#FFE66D', 'W', 'H', 1);  // Left: W×H
+            drawFace(startX, startY, faceLW, faceLH, '#FF6B6B', 'L', 'H', 2);  // Front: L×H
+            drawFace(startX + faceLW + 20, startY, faceWH, faceLH, '#FFE66D', 'W', 'H', 3);  // Right: W×H
+            drawFace(startX, startY + faceLH + 20, faceLW, faceWH, '#4ECDC4', 'L', 'W', 4);  // Bottom: L×W
+            drawFace(startX, startY + faceLH + faceWH + 40, faceLW, faceLH, '#FF6B6B', 'L', 'H', 5);  // Back: L×H
+
+            // Draw simple fold lines
+            if (showInfo) {
+                ctx.strokeStyle = '#999';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+
+                // Fold lines connecting adjacent faces
+                ctx.beginPath();
+                ctx.moveTo(startX, startY); // Top to front
+                ctx.lineTo(startX, startY - faceWH - 20);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(startX, startY); // Left to front
+                ctx.lineTo(startX - faceWH - 20, startY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(startX + faceLW, startY); // Front to right
+                ctx.lineTo(startX + faceLW + 20, startY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(startX, startY + faceLH); // Front to bottom
+                ctx.lineTo(startX, startY + faceLH + 20);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(startX, startY + faceLH); // Bottom to back
+                ctx.lineTo(startX, startY + faceLH + faceWH + 40);
+                ctx.stroke();
+
+                ctx.setLineDash([]);
+            }
+        }
+
+        // Set preset dimensions
+        function setPreset(preset) {
+            const presets = {
+                cube: { l: 5, w: 5, h: 5 },
+                tall: { l: 4, w: 4, h: 8 },
+                wide: { l: 8, w: 6, h: 3 },
+                thin: { l: 6, w: 4, h: 1.5 }
+            };
+
+            const p = presets[preset];
+            document.getElementById('lengthSlider').value = p.l;
+            document.getElementById('widthSlider').value = p.w;
+            document.getElementById('heightSlider').value = p.h;
+            updateDisplay();
+            renderFrame();
+        }
+
+        // Set animation speed
+        function setAnimationSpeed(speed) {
+            animationSpeed = speed;
+            // Update button styles to show active speed
+            document.querySelectorAll('.button-group button[onclick^="setAnimationSpeed"]').forEach(btn => {
+                btn.style.background = '#f0f0f0';
+                btn.style.borderColor = '#ddd';
+            });
+            event.target.style.background = '#667eea';
+            event.target.style.color = 'white';
+            event.target.style.borderColor = '#667eea';
+        }
+
+        // Set renderer type
+        function setRenderer(type) {
+            rendererType = type;
+            
+            // Update button styles
+            document.getElementById('canvasRendererBtn').style.background = type === 'canvas' ? '#667eea' : '#f0f0f0';
+            document.getElementById('canvasRendererBtn').style.color = type === 'canvas' ? 'white' : '#333';
+            document.getElementById('threeRendererBtn').style.background = type === 'three' ? '#667eea' : '#f0f0f0';
+            document.getElementById('threeRendererBtn').style.color = type === 'three' ? 'white' : '#333';
+            
+            if (type === 'three') {
+                initThreeJS();
+            } else {
+                if (threeRenderer) {
+                    canvas.parentElement.removeChild(threeRenderer.domElement);
+                    threeRenderer = null;
+                }
+                canvas.style.display = 'block';
+                renderFrame();
+            }
+        }
+
+        // Initialize Three.js renderer
+        function initThreeJS() {
+            if (!window.THREE) {
+                alert('Three.js is still loading. Please try again in a moment.');
+                return;
+            }
+            
+            // Hide 2D canvas
+            canvas.style.display = 'none';
+            
+            // Create Three.js renderer if not exists
+            if (!threeRenderer) {
+                threeRenderer = new THREE.WebGLRenderer({ antialias: true });
+                threeRenderer.setSize(canvas.width, canvas.height);
+                threeRenderer.setClearColor(0xffffff);
+                canvas.parentElement.insertBefore(threeRenderer.domElement, canvas);
+                
+                // Scene
+                threeScene = new THREE.Scene();
+                
+                // Camera
+                threeCamera = new THREE.PerspectiveCamera(50, canvas.width / canvas.height, 0.1, 1000);
+                threeCamera.position.set(8, 8, 12);
+                threeCamera.lookAt(0, 0, 0);
+                
+                // Lights
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+                threeScene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(5, 10, 5);
+                threeScene.add(directionalLight);
+            }
+            
+            updateThreeBox();
+            animateThree();
+        }
+
+        // Update Three.js box geometry
+        function updateThreeBox() {
+            if (!threeScene) return;
+            
+            const l = parseFloat(document.getElementById('lengthSlider').value);
+            const w = parseFloat(document.getElementById('widthSlider').value);
+            const h = parseFloat(document.getElementById('heightSlider').value);
+            
+            // Remove old mesh and labels
+            if (threeMesh) {
+                threeScene.remove(threeMesh);
+            }
+            
+            // Create box geometry
+            const geometry = new THREE.BoxGeometry(l, h, w);
+            
+            // Create materials for each face
+            const materials = [
+                new THREE.MeshStandardMaterial({ color: 0xFFE66D }), // right (yellow)
+                new THREE.MeshStandardMaterial({ color: 0xFFD54D }), // left (yellow)
+                new THREE.MeshStandardMaterial({ color: 0x4ECDC4 }), // top (cyan)
+                new THREE.MeshStandardMaterial({ color: 0x3EBDB4 }), // bottom (cyan)
+                new THREE.MeshStandardMaterial({ color: 0xFF6B6B }), // front (red)
+                new THREE.MeshStandardMaterial({ color: 0xFF8B8B })  // back (red)
+            ];
+            
+            threeMesh = new THREE.Mesh(geometry, materials);
+            threeScene.add(threeMesh);
+            
+            // Add wireframe
+            const wireframe = new THREE.LineSegments(
+                new THREE.EdgesGeometry(geometry),
+                new THREE.LineBasicMaterial({ color: 0x333333, linewidth: 2 })
+            );
+            threeMesh.add(wireframe);
+            
+            // Add dimension arrows and labels as children of the mesh
+            addThreeDimensionLabels(l, w, h);
+        }
+        
+        // Add dimension labels to Three.js mesh (attached so they rotate with box)
+        function addThreeDimensionLabels(l, w, h) {
+            // Create text sprites for dimension labels
+            function createTextSprite(text, color) {
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = 256;
+                canvas.height = 128;
+                
+                context.fillStyle = color;
+                context.font = 'Bold 48px Arial';
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText(text, 128, 64);
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.scale.set(2, 1, 1);
+                
+                return sprite;
+            }
+            
+            // Create dimension lines/arrows attached to mesh
+            function createDimensionArrow(start, end, color) {
+                const points = [start, end];
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                const material = new THREE.LineBasicMaterial({ color: color, linewidth: 3 });
+                const line = new THREE.Line(geometry, material);
+                
+                // Add arrow cones at ends
+                const direction = new THREE.Vector3().subVectors(end, start).normalize();
+                const arrowLength = 0.3;
+                
+                const arrowGeometry = new THREE.ConeGeometry(0.15, arrowLength, 8);
+                const arrowMaterial = new THREE.MeshBasicMaterial({ color: color });
+                
+                // Arrow at start
+                const arrow1 = new THREE.Mesh(arrowGeometry, arrowMaterial);
+                arrow1.position.copy(start);
+                arrow1.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.clone().negate());
+                
+                // Arrow at end
+                const arrow2 = new THREE.Mesh(arrowGeometry, arrowMaterial);
+                arrow2.position.copy(end);
+                arrow2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+                
+                // Add to mesh as children so they rotate with it
+                threeMesh.add(line);
+                threeMesh.add(arrow1);
+                threeMesh.add(arrow2);
+            }
+            
+            // Length dimension (X axis) - bottom front edge
+            const lengthLabel = createTextSprite('L = ' + l + ' cm', '#FF6B6B');
+            lengthLabel.position.set(0, -h/2 - 1.5, w/2);
+            threeMesh.add(lengthLabel);
+            
+            const lengthStart = new THREE.Vector3(-l/2, -h/2 - 1, w/2);
+            const lengthEnd = new THREE.Vector3(l/2, -h/2 - 1, w/2);
+            createDimensionArrow(lengthStart, lengthEnd, 0xFF6B6B);
+            
+            // Width dimension (Z axis) - bottom right edge
+            const widthLabel = createTextSprite('W = ' + w + ' cm', '#FFE66D');
+            widthLabel.position.set(l/2 + 1.5, -h/2, 0);
+            threeMesh.add(widthLabel);
+            
+            const widthStart = new THREE.Vector3(l/2 + 1, -h/2, -w/2);
+            const widthEnd = new THREE.Vector3(l/2 + 1, -h/2, w/2);
+            createDimensionArrow(widthStart, widthEnd, 0xFFE66D);
+            
+            // Height dimension (Y axis) - front left edge
+            const heightLabel = createTextSprite('H = ' + h + ' cm', '#4ECDC4');
+            heightLabel.position.set(-l/2 - 1.5, 0, w/2);
+            threeMesh.add(heightLabel);
+            
+            const heightStart = new THREE.Vector3(-l/2 - 1, -h/2, w/2);
+            const heightEnd = new THREE.Vector3(-l/2 - 1, h/2, w/2);
+            createDimensionArrow(heightStart, heightEnd, 0x4ECDC4);
+        }
+
+        // Create Three.js net pattern (unfolded box)
+        let threeNetGroup = null;
+        let threeNetFaces = [];
+        
+        function createThreeNetPattern() {
+            if (!threeScene) return;
+            
+            const l = parseFloat(document.getElementById('lengthSlider').value);
+            const w = parseFloat(document.getElementById('widthSlider').value);
+            const h = parseFloat(document.getElementById('heightSlider').value);
+            
+            // Remove old net if exists
+            if (threeNetGroup) {
+                threeScene.remove(threeNetGroup);
+            }
+            
+            threeNetGroup = new THREE.Group();
+            threeNetFaces = [];
+            
+            const spacing = 0.5;
+            
+            // All faces on the same plane (z = 0), arranged in cross pattern
+            // Positions calculated to create a cross layout
+            const faceConfigs = [
+                // Top face (L×W) - above front
+                { width: l, height: w, color: 0x4ECDC4, pos: [0, h/2 + w/2 + spacing, 0], label: 'L', order: 0 },
+                
+                // Left face (W×H) - left of front
+                { width: w, height: h, color: 0xFFE66D, pos: [-l/2 - w/2 - spacing, 0, 0], label: 'W', order: 1 },
+                
+                // Front face (L×H) - center
+                { width: l, height: h, color: 0xFF6B6B, pos: [0, 0, 0], label: 'H', order: 2 },
+                
+                // Right face (W×H) - right of front
+                { width: w, height: h, color: 0xFFE66D, pos: [l/2 + w/2 + spacing, 0, 0], label: 'W', order: 3 },
+                
+                // Bottom face (L×W) - below front
+                { width: l, height: w, color: 0x4ECDC4, pos: [0, -h/2 - w/2 - spacing, 0], label: 'L', order: 4 },
+                
+                // Back face (L×H) - below bottom
+                { width: l, height: h, color: 0xFF6B6B, pos: [0, -h/2 - w - h/2 - spacing * 2, 0], label: 'H', order: 5 }
+            ];
+            
+            faceConfigs.forEach(config => {
+                const geometry = new THREE.PlaneGeometry(config.width, config.height);
+                const material = new THREE.MeshStandardMaterial({ 
+                    color: config.color, 
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0
+                });
+                const face = new THREE.Mesh(geometry, material);
+                
+                // Set position (all faces on same plane, no rotation)
+                face.position.set(...config.pos);
+                face.userData.order = config.order;
+                face.userData.label = config.label;
+                
+                // Add edge lines
+                const edges = new THREE.EdgesGeometry(geometry);
+                const lineMaterial = new THREE.LineBasicMaterial({ color: 0x333333, linewidth: 2 });
+                const lines = new THREE.LineSegments(edges, lineMaterial);
+                face.add(lines);
+                
+                // Add dimension label
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = 128;
+                canvas.height = 64;
+                context.fillStyle = '#333';
+                context.font = 'Bold 32px Arial';
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText(config.label, 64, 32);
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.scale.set(1, 0.5, 1);
+                face.add(sprite);
+                
+                threeNetGroup.add(face);
+                threeNetFaces.push(face);
+            });
+            
+            // Position the group slightly back and rotate to face camera better
+            threeNetGroup.position.z = 0;
+            threeNetGroup.rotation.x = 0;
+            threeNetGroup.visible = false;
+            threeScene.add(threeNetGroup);
+        }
+        
+        // Animate Three.js unfolding
+        function animateThreeUnfold() {
+            if (!isAnimating || !threeNetGroup) return;
+            
+            const elapsed = Date.now() - animationStartTime;
+            const duration = 2000 / animationSpeed;
+            animationProgress = Math.min(elapsed / duration, 1);
+            
+            // Fade out 3D box
+            if (threeMesh) {
+                threeMesh.traverse(child => {
+                    if (child.material) {
+                        child.material.opacity = 1 - animationProgress;
+                        child.material.transparent = true;
+                    }
+                });
+                threeMesh.visible = animationProgress < 1;
+            }
+            
+            // Fade in net pattern faces sequentially
+            threeNetGroup.visible = true;
+            threeNetFaces.forEach(face => {
+                const faceProgress = Math.max(0, Math.min(1, (animationProgress - face.userData.order * 0.16) / 0.17));
+                face.material.opacity = faceProgress;
+            });
+            
+            if (animationProgress >= 1) {
+                stopAnimation();
+            }
+        }
+
+        // Three.js animation loop
+        function animateThree() {
+            if (rendererType !== 'three' || !threeRenderer) return;
+            
+            requestAnimationFrame(animateThree);
+            
+            // Handle unfolding animation
+            if (isAnimating && currentMode === 'net') {
+                animateThreeUnfold();
+            }
+            
+            // Rotate the box
+            if (threeMesh && currentMode === '3d' && !isAnimating) {
+                threeMesh.rotation.y += 0.005;
+                threeMesh.rotation.x = 0.2;
+            }
+            
+            threeRenderer.render(threeScene, threeCamera);
+        }
+
+        // Start application
+        initializeApp();
+        
+        // Set canvas renderer as default
+        setTimeout(() => {
+            document.getElementById('canvasRendererBtn').style.background = '#667eea';
+            document.getElementById('canvasRendererBtn').style.color = 'white';
+        }, 100);
+    </script>
+</body>
+</html>

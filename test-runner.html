@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 1 Unit Tests - Browser Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .test-section {
+            margin: 30px 0;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+        
+        .section-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .test-result {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .test-result.pass {
+            color: #27ae60;
+        }
+        
+        .test-result.fail {
+            color: #e74c3c;
+        }
+        
+        .test-result::before {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            border-radius: 50%;
+            font-weight: bold;
+            text-align: center;
+            line-height: 16px;
+            color: white;
+            font-size: 12px;
+        }
+        
+        .test-result.pass::before {
+            background: #27ae60;
+            content: '✓';
+        }
+        
+        .test-result.fail::before {
+            background: #e74c3c;
+            content: '✗';
+        }
+        
+        .summary {
+            margin-top: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+        }
+        
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .final-message {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        
+        .final-message.success {
+            color: #2ecc71;
+        }
+        
+        .final-message.fail {
+            color: #e74c3c;
+        }
+        
+        .manual-tests {
+            margin-top: 40px;
+            padding: 20px;
+            background: #e8f4f8;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .manual-tests h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            margin: 15px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: end;
+        }
+        
+        input[type="number"] {
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        button {
+            padding: 8px 16px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .calculation-results {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 4px;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .result-line {
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-line:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .result-value {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Phase 1 Unit Tests</h1>
+        <p class="subtitle">Interactive Test Runner for Geometry Module (geometry.js)</p>
+        
+        <div id="test-results"></div>
+        
+        <div class="manual-tests">
+            <h3>🧮 Manual Calculation Tester</h3>
+            <p style="margin-bottom: 15px; color: #555;">Enter custom dimensions and see calculations in real-time:</p>
+            
+            <div class="input-group">
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 5px; color: #2c3e50;">Length (cm)</label>
+                    <input type="number" id="customLength" value="6" min="0.1" max="20" step="0.1">
+                </div>
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 5px; color: #2c3e50;">Width (cm)</label>
+                    <input type="number" id="customWidth" value="4" min="0.1" max="20" step="0.1">
+                </div>
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 5px; color: #2c3e50;">Height (cm)</label>
+                    <input type="number" id="customHeight" value="3" min="0.1" max="20" step="0.1">
+                </div>
+                <button onclick="calculateCustom()">Calculate</button>
+            </div>
+            
+            <div id="calculation-output"></div>
+        </div>
+    </div>
+
+    <!-- Load geometry module (with Node.js compatibility layer) -->
+    <script>
+        // Create a minimal module system for browser compatibility
+        const module = { exports: {} };
+    </script>
+    <script src="../math/geometry.js"></script>
+    
+    <!-- Test runner -->
+    <script>
+        // Copy exported functions to global scope for browser use
+        const {
+            calculateSurfaceArea,
+            calculateSurfaceAreaAround,
+            calculateVolume,
+            getCubeFaceAreas,
+            isCube,
+            getBoxDescription,
+            roundTo,
+            formatDimensionForDisplay
+        } = module.exports;
+
+        // ====================================================================
+        // TEST DATA
+        // ====================================================================
+
+        const testSuites = [
+            {
+                name: "TEST 1: calculateSurfaceArea()",
+                tests: [
+                    {
+                        description: "Standard box 6×4×3: Expected 108 cm²",
+                        fn: () => calculateSurfaceArea(6, 4, 3) === 108
+                    },
+                    {
+                        description: "Cube 5×5×5: Expected 150 cm²",
+                        fn: () => calculateSurfaceArea(5, 5, 5) === 150
+                    },
+                    {
+                        description: "Minimal box 1×1×1: Expected 6 cm²",
+                        fn: () => calculateSurfaceArea(1, 1, 1) === 6
+                    },
+                    {
+                        description: "Large cube 20×20×20: Expected 2400 cm²",
+                        fn: () => calculateSurfaceArea(20, 20, 20) === 2400
+                    }
+                ]
+            },
+            {
+                name: "TEST 2: calculateSurfaceAreaAround()",
+                tests: [
+                    {
+                        description: "Standard box 6×4×3: Expected 60 cm²",
+                        fn: () => calculateSurfaceAreaAround(6, 4, 3) === 60
+                    },
+                    {
+                        description: "Cube 5×5×5: Expected 100 cm²",
+                        fn: () => calculateSurfaceAreaAround(5, 5, 5) === 100
+                    },
+                    {
+                        description: "Tall box 2×2×10: Expected 80 cm²",
+                        fn: () => calculateSurfaceAreaAround(2, 2, 10) === 80
+                    }
+                ]
+            },
+            {
+                name: "TEST 3: calculateVolume()",
+                tests: [
+                    {
+                        description: "Standard box 6×4×3: Expected 72 cm³",
+                        fn: () => calculateVolume(6, 4, 3) === 72
+                    },
+                    {
+                        description: "Cube 5×5×5: Expected 125 cm³",
+                        fn: () => calculateVolume(5, 5, 5) === 125
+                    },
+                    {
+                        description: "Unit cube 1×1×1: Expected 1 cm³",
+                        fn: () => calculateVolume(1, 1, 1) === 1
+                    },
+                    {
+                        description: "Large cube 10×10×10: Expected 1000 cm³",
+                        fn: () => calculateVolume(10, 10, 10) === 1000
+                    }
+                ]
+            },
+            {
+                name: "TEST 4: getCubeFaceAreas()",
+                tests: [
+                    {
+                        description: "Box 6×4×3: Top face = 24 cm²",
+                        fn: () => getCubeFaceAreas(6, 4, 3).top === 24
+                    },
+                    {
+                        description: "Box 6×4×3: Front face = 18 cm²",
+                        fn: () => getCubeFaceAreas(6, 4, 3).front === 18
+                    },
+                    {
+                        description: "Box 6×4×3: Left face = 12 cm²",
+                        fn: () => getCubeFaceAreas(6, 4, 3).left === 12
+                    },
+                    {
+                        description: "Cube 5×5×5: All faces = 25 cm²",
+                        fn: () => {
+                            const f = getCubeFaceAreas(5, 5, 5);
+                            return f.top === 25 && f.front === 25 && f.left === 25;
+                        }
+                    }
+                ]
+            },
+            {
+                name: "TEST 5: isCube()",
+                tests: [
+                    {
+                        description: "Perfect cube 5×5×5: TRUE",
+                        fn: () => isCube(5, 5, 5) === true
+                    },
+                    {
+                        description: "Box 6×4×3: FALSE (not equal)",
+                        fn: () => isCube(6, 4, 3) === false
+                    },
+                    {
+                        description: "Box 5×5×4: FALSE (height different)",
+                        fn: () => isCube(5, 5, 4) === false
+                    }
+                ]
+            },
+            {
+                name: "TEST 6: getBoxDescription()",
+                tests: [
+                    {
+                        description: "Cube 5×5×5 includes 'CUBE'",
+                        fn: () => getBoxDescription(5, 5, 5).includes('CUBE')
+                    },
+                    {
+                        description: "Box 6×4×3 includes 'RECTANGULAR PRISM'",
+                        fn: () => getBoxDescription(6, 4, 3).includes('RECTANGULAR PRISM')
+                    }
+                ]
+            }
+        ];
+
+        // ====================================================================
+        // RUN TESTS
+        // ====================================================================
+
+        let totalPass = 0;
+        let totalFail = 0;
+
+        let resultsHTML = '';
+
+        testSuites.forEach(suite => {
+            resultsHTML += `<div class="test-section"><div class="section-title">${suite.name}</div>`;
+            
+            suite.tests.forEach(test => {
+                try {
+                    const passed = test.fn();
+                    if (passed) {
+                        resultsHTML += `<div class="test-result pass">${test.description}</div>`;
+                        totalPass++;
+                    } else {
+                        resultsHTML += `<div class="test-result fail">${test.description}</div>`;
+                        totalFail++;
+                    }
+                } catch (error) {
+                    resultsHTML += `<div class="test-result fail">${test.description} (ERROR: ${error.message})</div>`;
+                    totalFail++;
+                }
+            });
+            
+            resultsHTML += '</div>';
+        });
+
+        // Add summary
+        const successMessage = totalFail === 0 ? '✓ ALL TESTS PASSED!' : `✗ ${totalFail} test(s) failed`;
+        resultsHTML += `
+            <div class="summary">
+                <div class="summary-stats">
+                    <div class="stat">
+                        <div class="stat-number">${totalPass}</div>
+                        <div class="stat-label">Passed</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">${totalFail}</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">${totalPass + totalFail}</div>
+                        <div class="stat-label">Total</div>
+                    </div>
+                </div>
+                <div class="final-message ${totalFail === 0 ? 'success' : 'fail'}">${successMessage}</div>
+            </div>
+        `;
+
+        document.getElementById('test-results').innerHTML = resultsHTML;
+
+        // ====================================================================
+        // MANUAL CALCULATION FUNCTION
+        // ====================================================================
+
+        function calculateCustom() {
+            const length = parseFloat(document.getElementById('customLength').value);
+            const width = parseFloat(document.getElementById('customWidth').value);
+            const height = parseFloat(document.getElementById('customHeight').value);
+
+            if (!length || !width || !height || length <= 0 || width <= 0 || height <= 0) {
+                document.getElementById('calculation-output').innerHTML = 
+                    '<div class="error-message">Please enter valid positive numbers</div>';
+                return;
+            }
+
+            try {
+                const surfaceAreaTotal = calculateSurfaceArea(length, width, height);
+                const surfaceAreaAround = calculateSurfaceAreaAround(length, width, height);
+                const volume = calculateVolume(length, width, height);
+                const faces = getCubeFaceAreas(length, width, height);
+                const isCubeValue = isCube(length, width, height);
+                const description = getBoxDescription(length, width, height);
+
+                const output = `
+                    <div class="calculation-results">
+                        <div style="font-size: 16px; font-weight: bold; margin-bottom: 15px; color: #667eea;">
+                            ${description}
+                        </div>
+                        <div class="result-line">
+                            <span class="result-label">Total Surface Area:</span>
+                            <span class="result-value">${surfaceAreaTotal} cm²</span>
+                        </div>
+                        <div class="result-line">
+                            <span class="result-label">Lateral Surface Area:</span>
+                            <span class="result-value">${surfaceAreaAround} cm²</span>
+                        </div>
+                        <div class="result-line">
+                            <span class="result-label">Volume:</span>
+                            <span class="result-value">${volume} cm³</span>
+                        </div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #bdc3c7;">
+                            <div style="font-weight: bold; color: #2c3e50; margin-bottom: 10px;">Individual Face Areas:</div>
+                            <div class="result-line">
+                                <span>Top / Bottom:</span>
+                                <span class="result-value">${faces.top} cm²</span>
+                            </div>
+                            <div class="result-line">
+                                <span>Front / Back:</span>
+                                <span class="result-value">${faces.front} cm²</span>
+                            </div>
+                            <div class="result-line">
+                                <span>Left / Right:</span>
+                                <span class="result-value">${faces.left} cm²</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('calculation-output').innerHTML = output;
+            } catch (error) {
+                document.getElementById('calculation-output').innerHTML = 
+                    `<div class="error-message">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Run calculation once on load
+        calculateCustom();
+    </script>
+</body>
+</html>
