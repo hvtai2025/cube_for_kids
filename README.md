@@ -199,5 +199,3 @@ To continue development to Phase 3:
 Educational project created February 1, 2026
 
 ---
-
-**Ready to build Phase 3?** Check `ARCHITECTURE.md` for the Net Visualization module design!
